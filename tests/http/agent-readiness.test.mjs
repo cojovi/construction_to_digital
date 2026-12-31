@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
@@ -13,7 +14,20 @@ const mdPath = (path) => path === "/" ? "/index.md" : `${path}.md`;
 const request = (path, accept = "text/html", options = {}) => fetch(new URL(path, baseUrl), {
   ...options, headers: { Accept: accept, ...options.headers }, signal: AbortSignal.timeout(15_000),
 });
-const vary = (response) => (response.headers.get("vary") ?? "").toLowerCase().split(",").map((token) => token.trim());
+
+function assertDocumentVary(value, source) {
+  const tokens = (value ?? "").toLowerCase().split(",").map((token) => token.trim());
+  for (const field of ["accept", "accept-encoding", "rsc", "next-router-state-tree", "next-router-prefetch", "next-router-segment-prefetch"]) {
+    assert.ok(tokens.includes(field), `${source} missing ${field} in Vary: ${value}`);
+  }
+}
+
+if (!baseUrl) {
+  test("Vercel prerender metadata varies by document format and Next.js routing headers", async () => {
+    const manifest = JSON.parse(await readFile(".next/routes-manifest.json", "utf8"));
+    assertDocumentVary(manifest.rsc.varyHeader, "Next.js routes manifest");
+  });
+}
 
 before(async () => {
   if (baseUrl) return;
@@ -50,8 +64,7 @@ for (const path of pages) {
     const html = await request(path);
     assert.equal(html.status, 200);
     assert.match(html.headers.get("content-type"), /^text\/html/);
-    assert.ok(vary(html).includes("accept"));
-    assert.ok(vary(html).includes("rsc"));
+    assertDocumentVary(html.headers.get("vary"), path);
     assert.match(html.headers.get("link"), /rel="alternate"; type="text\/markdown"/);
     const markup = await html.text();
     assert.match(markup, /id="main-content"/);
@@ -60,8 +73,7 @@ for (const path of pages) {
     const md = await request(path, "text/markdown");
     assert.equal(md.status, 200);
     assert.match(md.headers.get("content-type"), /^text\/markdown; charset=utf-8$/);
-    assert.ok(vary(md).includes("accept"));
-    assert.ok(vary(md).includes("accept-encoding"));
+    assertDocumentVary(md.headers.get("vary"), `${path} (Markdown)`);
     assert.match(md.headers.get("cache-control"), /no-store/);
     assert.match(md.headers.get("cdn-cache-control"), /no-store/);
     const content = await md.text();
@@ -72,18 +84,21 @@ for (const path of pages) {
 
     const explicit = await request(mdPath(path));
     assert.equal(explicit.status, 200);
+    assertDocumentVary(explicit.headers.get("vary"), mdPath(path));
     assert.equal(await explicit.text(), content);
     assert.match(explicit.headers.get("link"), /rel="canonical"/);
 
     for (const route of [path, mdPath(path)]) {
       const head = await request(route, "text/markdown", { method: "HEAD" });
       assert.equal(head.status, 200);
+      assertDocumentVary(head.headers.get("vary"), `HEAD ${route}`);
       assert.equal(head.headers.get("content-type"), md.headers.get("content-type"));
       assert.equal(await head.text(), "");
     }
     // Alternating variants must never reuse a Markdown body as HTML.
     const htmlAgain = await request(path);
     assert.match(htmlAgain.headers.get("content-type"), /^text\/html/);
+    assertDocumentVary(htmlAgain.headers.get("vary"), `${path} (repeat HTML)`);
     await htmlAgain.arrayBuffer();
   });
 }
@@ -212,7 +227,7 @@ test("HTTP negotiation honors preference, exclusions, and unsupported types", as
     const response = await request("/", accept);
     assert.equal(response.status, status, accept);
     assert.ok(response.headers.get("content-type").startsWith(type), accept);
-    assert.ok(vary(response).includes("accept"));
+    assertDocumentVary(response.headers.get("vary"), accept);
     const body = await response.text();
     if (status === 406) assert.match(body, /text\/html, text\/markdown/);
   }
@@ -225,8 +240,7 @@ test("Next.js Flight navigation is not converted to Markdown or rejected", async
   const response = await request("/about?_rsc=readiness-test", "text/x-component", { headers: { RSC: "1" } });
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type"), /^text\/x-component/);
-  assert.ok(vary(response).includes("accept"));
-  assert.ok(vary(response).includes("rsc"));
+  assertDocumentVary(response.headers.get("vary"), "Flight");
   assert.doesNotMatch(await response.text(), /^# /);
 });
 

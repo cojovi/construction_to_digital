@@ -91,7 +91,7 @@ cd construction_to_digital
 npm ci
 ```
 
-`npm ci` runs the repository's `postinstall` hook. Read [the compatibility patch](scripts/patch-next-vary.mjs): it changes two installed Next.js response templates to append rather than replace `Vary`. It accepts **Next 16.3.4 only** and fails when the expected patch target changes. Do not bypass that failure without reviewing the framework upgrade and cache behavior.
+`npm ci` runs a [compatibility patch](scripts/patch-next-vary.mjs) for **Next 16.3.4**. It keeps the proxy's `Vary` fields in `next start` and adds `Accept` and `Accept-Encoding` to the routing manifest Vercel uses for prerendered HTML and React Server Component responses. Both paths preserve Next's router fields. The installer stops if the version or patch targets change. Review both paths on framework upgrades.
 
 ### 2. Start development
 
