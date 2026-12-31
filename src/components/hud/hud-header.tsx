@@ -9,14 +9,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRightIcon, ListIcon, XIcon } from "@phosphor-icons/react";
+import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { demoMailto, navigation, siteConfig } from "@/lib/site";
+import { navigation, siteConfig } from "@/lib/site";
+import type { inquiryProjects } from "@/lib/solutions";
+import { InquiryLink } from "./inquiry-link";
 import { GLIDE } from "./motion-primitives";
 import { useHydratedReducedMotion } from "./use-hydrated-reduced-motion";
 
-export function HudHeader() {
+export function HudHeader({ projects }: { projects: typeof inquiryProjects }) {
   const [open, setOpen] = useState(false);
   const [clock, setClock] = useState("--:--:--");
   const reduceMotion = useHydratedReducedMotion();
@@ -67,16 +69,7 @@ export function HudHeader() {
             {clock} UTC
           </span>
 
-          <a
-            className="hud-btn"
-            style={{ minHeight: 42, padding: "11px 18px", fontSize: 10 }}
-            href={demoMailto}
-            data-analytics-event="generate_lead"
-            data-analytics-location="header"
-          >
-            {siteConfig.primaryCta}
-            <ArrowUpRightIcon size={14} weight="bold" aria-hidden="true" />
-          </a>
+          <InquiryLink projects={projects} location="header" />
 
           <button
             className="hud-burger"
@@ -108,16 +101,7 @@ export function HudHeader() {
                   {item.label}
                 </Link>
               ))}
-              <a
-                className="hud-btn"
-                href={demoMailto}
-                data-analytics-event="generate_lead"
-                data-analytics-location="mobile_navigation"
-                onClick={() => setOpen(false)}
-              >
-                {siteConfig.primaryCta}
-                <ArrowUpRightIcon size={15} weight="bold" aria-hidden="true" />
-              </a>
+              <InquiryLink projects={projects} location="mobile_navigation" onClick={() => setOpen(false)} />
             </nav>
           </motion.div>
         )}

@@ -8,6 +8,7 @@ import { HudFooter } from "@/components/hud/hud-footer";
 import { HudHeader } from "@/components/hud/hud-header";
 import { ReticleCursor } from "@/components/hud/reticle-cursor";
 import { siteConfig } from "@/lib/site";
+import { inquiryProjects } from "@/lib/solutions";
 import "./globals.css";
 import "./hud.css";
 import "./products.css";
@@ -54,6 +55,8 @@ export const metadata: Metadata = {
     "custom AI agents for contractors",
     "construction workflow automation",
     "AI roofing takeoff software",
+    "roof plan revision comparison",
+    "contractor job costing and commissions",
     "digital blueprint takeoff",
     "construction material price tracking",
     "contractor scheduling automation",
@@ -129,6 +132,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           "Construction workflow automation",
           "Artificial intelligence agents",
           "Roofing takeoffs",
+          "Roof plan revision review",
+          "Contractor sales commissions",
           "Construction material pricing",
           "Contractor operations",
           "Financial operations automation",
@@ -159,7 +164,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Atmosphere />
         <FrameMarks />
         <ReticleCursor />
-        <HudHeader />
+        <HudHeader projects={inquiryProjects} />
         {children}
         <HudFooter />
         <MarketingAnalytics />

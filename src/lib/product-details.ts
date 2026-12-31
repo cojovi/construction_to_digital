@@ -1,11 +1,16 @@
+export type ProductQuestion = { question: string; answer: string; related?: string };
+export type ReviewScenario = "pitch" | "cost";
+
 type ProductDetail = {
   audience: string;
   outcome: string;
-  sequence: readonly { label: string; description: string }[];
   benefits: readonly { title: string; description: string }[];
-  questions: readonly { question: string; answer: string }[];
+  questions: readonly ProductQuestion[];
   companion: { slug: string; title: string; description: string };
-};
+} & (
+  | { sequence: readonly { label: string; description: string }[]; example?: never }
+  | { example: ReviewScenario; sequence?: never }
+);
 
 // Page-only detail stays out of the homepage's interactive console bundle.
 export const productDetails: Record<string, ProductDetail> = {
@@ -27,8 +32,26 @@ export const productDetails: Record<string, ProductDetail> = {
       { question: "Can it produce a complete priced bid?", answer: "Yes. Drafting Table handles the roofing and gutter takeoff; pairing it with Material Tracker supplies pricing for the bid. During setup, we map the quantities, pricing inputs, and output to your estimating process." },
       { question: "Do you run each takeoff for us?", answer: "We set up your estimating agent so your team can operate it. The engagement starts with your plans, workflow, and desired output, then moves into a configured system your team uses itself." },
       { question: "Which plans and trades does it support?", answer: "The focus is residential roofing and gutters from digital blueprint PDFs. Other residential trade workflows can be discussed as custom implementations. Bring a representative plan set to establish fit." },
+      { question: "What if the builder revises a plan we already bid?", answer: "Drafting Table focuses on measuring a plan set. Ares Estimator lets your estimator compare revisions and preview how changes affect labor and materials.", related: "ares-estimator" },
     ],
     companion: { slug: "material-intelligence", title: "The takeoff is only the beginning.", description: "Connect Material Tracker and turn measured roofing and gutter quantities into a priced bid using your supplier data." },
+  },
+  "ares-estimator": {
+    audience: "For production roofing estimators",
+    outcome: "What if the roof gets steeper?",
+    example: "pitch",
+    benefits: [
+      { title: "Start with a familiar plan.", description: "Find the last approved takeoff for a builder. Compare roof faces side by side and check whether a different elevation or garage option changes the scope." },
+      { title: "Check labor by pitch.", description: "Two roofs with the same footprint can take different amounts of work. Review squares by pitch and see the effect on labor, decking and material quantities." },
+      { title: "See the cost before saving.", description: "Stage corrections together and check the new package counts and costs. When the estimate passes review, export a PDF or a material list in the builder’s format." },
+    ],
+    questions: [
+      { question: "How is Ares different from Drafting Table?", answer: "Drafting Table focuses on automated blueprint measurement. Ares gives estimators a place to compare drawings, trace missing areas, correct measurements and review costs on repeat plans." },
+      { question: "Can we reuse a previous takeoff?", answer: "Compare an approved plan with the current drawing and choose which verified changes to carry over. The current order keeps its own prices. Your estimator checks the result before approval." },
+      { question: "What does the estimate include?", answer: "The PDF shows measured quantities, labor by pitch and internal costs for the selected scope. Your team adds margin, taxes and customer terms separately. Exporting a material list does not place an order." },
+      { question: "Is the beta open to everyone?", answer: "Ares is in private testing. Request a walkthrough of a sample revision to discuss fit and availability. Keep confidential plan sets out of the initial email." },
+    ],
+    companion: { slug: "drafting-table", title: "Need the first takeoff?", description: "Explore Drafting Table for automated roofing and gutter measurements from residential blueprints." },
   },
   "material-intelligence": {
     audience: "For estimating & purchasing teams",
@@ -89,8 +112,26 @@ export const productDetails: Record<string, ProductDetail> = {
       { question: "Does BillingAgent connect to QuickBooks?", answer: "Yes. BillingAgent uses authorized access to connected accounting records, including QuickBooks. The setup defines which companies, records, and actions the agent can access." },
       { question: "Can it work across more than one finance system?", answer: "The workflow can connect accounting and receivables context, including QuickBooks and Billtrust. Additional connections and NetSuite-ready exports are scoped to your implementation." },
       { question: "Does it make payments or send messages on its own?", answer: "Payments, approvals, and external messages require explicit confirmation. The agent retrieves the context and prepares the action so your team can make the decision." },
+      { question: "What if we need to approve commissions?", answer: "BillingAgent can answer invoice questions. FAFO ERP covers the separate process of checking job costs, approving commission splits and preparing earnings for payroll.", related: "fafo-erp" },
       { question: "How do we get started?", answer: "Start with the billing questions your team answers repeatedly and the systems involved. We map access, configure the agent, and walk through the review and approval points with your team." },
     ],
     companion: { slug: "project-agent", title: "Connect the billing question to the job.", description: "Explore BoltAgent for the work-order status, crew assignments, and scheduling context behind your construction operations." },
+  },
+  "fafo-erp": {
+    audience: "For contractor finance and payroll teams",
+    outcome: "What if a bill comes in late?",
+    example: "cost",
+    benefits: [
+      { title: "Check the cost behind the split.", description: "Finance verifies the share of direct job costs that belongs to each invoice. A missing cost stays pending until someone checks it, even when the actual cost is zero." },
+      { title: "Keep credit with the right people.", description: "The invoice preserves who earned each share, even if a salesperson moves to another team. Reps can review their own statements while finance checks the full split." },
+      { title: "Catch holds before payroll.", description: "Preview recipients and amounts for the pay period. An authorized administrator confirms eligible entries, and the system checks for duplicate transfers." },
+    ],
+    questions: [
+      { question: "What is FAFO ERP?", answer: "FAFO stands for Financial Administration & Family Operations. This preview shows a custom ERPNext implementation for contractor finance and HR. A walkthrough can cover your reporting structure and commission rules." },
+      { question: "What happens if costs change after approval?", answer: "Editing the direct cost clears approval. Finance must review the new amount before it can go to payroll. If an earning was already transferred, payroll needs to check the existing record." },
+      { question: "Does it pay employees automatically?", answer: "No. A confirmed transfer creates one-time earnings in Frappe HR with a link to the invoice. Payroll staff still process pay runs and payments separately." },
+      { question: "Can managers review expenses and time off?", answer: "Yes. The implementation routes expense and leave requests through the reporting structure. Visibility and approval rights depend on each person’s role." },
+    ],
+    companion: { slug: "billing-agent", title: "Just need an invoice status?", description: "BillingAgent answers questions about invoices, vendor bills and receivables from your connected accounting systems." },
   },
 };

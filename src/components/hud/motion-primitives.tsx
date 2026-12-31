@@ -176,52 +176,6 @@ export function HoloCard({
 }
 
 /* ==========================================================================
-   COUNT UP — instrument readouts that spin to their value
-   ========================================================================== */
-
-export function CountUp({
-  to,
-  suffix = "",
-  decimals = 0,
-  duration = 1500,
-}: {
-  to: number;
-  suffix?: string;
-  decimals?: number;
-  duration?: number;
-}) {
-  const reduceMotion = useHydratedReducedMotion();
-  const ref = useRef<HTMLSpanElement | null>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    if (reduceMotion || !inView) return;
-
-    let raf = 0;
-    let start = 0;
-    const tick = (now: number) => {
-      if (!start) start = now;
-      const p = Math.min(1, (now - start) / duration);
-      setProgress(1 - Math.pow(1 - p, 3));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [duration, inView, reduceMotion]);
-
-  // Derived during render — no setState needed for the static case.
-  const value = reduceMotion ? to : to * progress;
-
-  return (
-    <span ref={ref}>
-      {value.toFixed(decimals)}
-      {suffix ? <sup>{suffix}</sup> : null}
-    </span>
-  );
-}
-
-/* ==========================================================================
    TELEMETRY MARQUEE — seamless infinite scroll (two tracks, transform only)
    ========================================================================== */
 

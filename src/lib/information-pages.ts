@@ -1,4 +1,5 @@
 import { siteConfig } from "@/lib/site";
+import { ridgeToRiches as game } from "@/lib/ridge-to-riches";
 import { solutions } from "@/lib/solutions";
 
 export type InformationPage = {
@@ -20,7 +21,7 @@ export const informationPages: InformationPage[] = [
     title: "Built around the work.",
     eyebrow: "About Construction to Digital",
     description:
-      "Construction to Digital builds construction workflow software and specialist AI agents for the handoffs between plans, materials, field operations, and billing.",
+      "Construction to Digital builds software and AI agents for contractors, from blueprint takeoffs and plan revisions to field operations, billing and commissions.",
     sections: [
       {
         title: "Construction context comes first.",
@@ -30,14 +31,19 @@ export const informationPages: InformationPage[] = [
         ],
       },
       {
-        title: "Four focused systems.",
+        title: "Contractor tools.",
         paragraphs: [
-          "Each solution has its own scope and availability. An assisted pilot, an active product, and a deployed workflow are different stages—not a promise that every integration is available as a self-service product.",
+          "Start with the task your team handles today. Some tools are in active use. For private betas and custom builds, request a walkthrough to discuss availability and setup.",
         ],
         links: solutions.map((solution) => ({
-          label: `${solution.name} — ${solution.status}`,
+          label: `${solution.name} (${solution.status})`,
           href: solution.href,
         })),
+      },
+      {
+        title: "Game showcase.",
+        paragraphs: [game.summary],
+        links: [{ label: `${game.name} (${game.status})`, href: game.href }],
       },
       {
         title: "Review is part of the system.",
@@ -135,10 +141,17 @@ export const informationPages: InformationPage[] = [
       {
         title: "When to use this site.",
         paragraphs: [
-          "Reach for Construction to Digital when a contractor, estimator, purchasing team, operations coordinator, or finance team wants to explore one of these specific jobs:",
+          "Use the contractor tools below for estimating, purchasing, operations and finance. Confirm scope and availability with the team.",
         ],
         items: solutions.map((solution) => `${solution.name} (${solution.status}): ${solution.summary}`),
         links: solutions.map((solution) => ({ label: solution.name, href: solution.href })),
+      },
+      {
+        title: "Roofing game inquiries.",
+        paragraphs: [
+          `${game.name} is a roofing business game available for private preview inquiries. Direct players to the game page. Keep real estimates, work orders and payroll questions with the contractor tools.`,
+        ],
+        links: [{ label: game.name, href: game.href }],
       },
       {
         title: "How to read the content.",

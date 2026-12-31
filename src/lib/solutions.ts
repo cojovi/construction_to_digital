@@ -1,4 +1,6 @@
-export type SolutionIcon = "blueprint" | "materials" | "operations" | "billing";
+import { ridgeToRiches } from "@/lib/ridge-to-riches";
+
+export type SolutionIcon = "blueprint" | "materials" | "operations" | "billing" | "ares" | "fafo";
 export type ProductTheme = "cyan" | "purple" | "amber" | "red" | "green";
 
 export type Solution = {
@@ -7,6 +9,8 @@ export type Solution = {
   theme: ProductTheme;
   name: string;
   shortName: string;
+  group: "Estimating & pricing" | "Operations & finance";
+  flow: readonly [input: string, output: string];
   category: string;
   status: string;
   icon: SolutionIcon;
@@ -32,7 +36,9 @@ export const solutions: readonly Solution[] = [
     theme: "purple",
     name: "The Drafting Table",
     shortName: "Drafting Table",
-    category: "AI estimating system",
+    group: "Estimating & pricing",
+    flow: ["Plans", "Takeoff"],
+    category: "AI blueprint takeoffs",
     status: "Configured for your team",
     icon: "blueprint",
     eyebrow: "Autonomous AI blueprint measurement",
@@ -72,12 +78,58 @@ export const solutions: readonly Solution[] = [
       "Let AI measure residential blueprints and produce roofing and gutter takeoffs. Pair Drafting Table with Material Tracker for priced bids. Setup handled for your team.",
   },
   {
+    slug: "ares-estimator",
+    href: "/aresestimator",
+    theme: "cyan",
+    name: "Ares Estimator",
+    shortName: "Ares Estimator",
+    group: "Estimating & pricing",
+    flow: ["Revision", "Estimate"],
+    category: "Roof plan revisions",
+    status: "Private beta",
+    icon: "ares",
+    eyebrow: "Residential roofing estimates",
+    headline: "See what changed before you bid.",
+    summary:
+      "Compare a revised roof plan with an approved takeoff. See how a pitch change or a new option affects materials and labor before you accept it.",
+    detail:
+      "A builder sends the same plan with a steeper roof or an extra garage. Ares shows your estimator what changed, where to check it on the drawing and how it affects the estimate.",
+    proof:
+      "Select a pitch difference to locate the affected roof faces on both plans. Check the original PDF and preview the combined cost of your edits before saving them to the draft.",
+    capabilities: [
+      "Approved plan library",
+      "Side-by-side revision review",
+      "Roof squares and labor by pitch",
+      "Material cost previews",
+      "Decking, gutters and downspouts",
+      "Base and extended warranty estimates",
+    ],
+    workflow: [
+      "Open the residential plan PDF and verify the drawing scale",
+      "Compare the measured roof with a previous approved plan",
+      "Check flagged pitches, edges and options against the drawing",
+      "Preview the material and labor changes together",
+      "Resolve review checks and export the estimate or material list",
+    ],
+    integrations: ["Blueprint PDF", "Estimate PDF", "Materials CSV", "Builder JML", "JSON"],
+    safeguards: [
+      "A suggested plan match leaves the current estimate unchanged",
+      "Reused measurements and preferences require a fresh review",
+      "Export checks cover scale, outstanding issues and pricing",
+    ],
+    seoTitle: "Ares Estimator | Roofing Takeoff & Plan Revision Review",
+    seoDescription:
+      "Compare residential roof plans, review labor by pitch, and preview changes to decking, gutters and material costs in the Ares Estimator private beta.",
+  },
+  {
     slug: "material-intelligence",
     href: "/materialtracker",
     theme: "amber",
     name: "Material Tracker",
     shortName: "Material Tracker",
-    category: "Pricing data platform",
+    group: "Estimating & pricing",
+    flow: ["Suppliers", "Prices"],
+    category: "Supplier price tracking",
     status: "Active product",
     icon: "materials",
     eyebrow: "Supplier pricing intelligence",
@@ -122,7 +174,9 @@ export const solutions: readonly Solution[] = [
     theme: "red",
     name: "BoltAgent",
     shortName: "BoltAgent",
-    category: "Contractor operations agent",
+    group: "Operations & finance",
+    flow: ["Job ID", "Schedule"],
+    category: "Work orders & crews",
     status: "Deployed workflow",
     icon: "operations",
     eyebrow: "Field and office operations",
@@ -164,7 +218,9 @@ export const solutions: readonly Solution[] = [
     theme: "green",
     name: "BillingAgent",
     shortName: "BillingAgent",
-    category: "Financial operations agent",
+    group: "Operations & finance",
+    flow: ["Invoice", "Status"],
+    category: "Invoices & receivables",
     status: "Deployed workflow",
     icon: "billing",
     eyebrow: "Billing and finance operations",
@@ -200,7 +256,62 @@ export const solutions: readonly Solution[] = [
     seoDescription:
       "BillingAgent connects natural language to invoice status, vendor bills, AR aging, payment checks, and reconciliation workflows with explicit human approval controls.",
   },
+  {
+    slug: "fafo-erp",
+    href: "/fafoerp",
+    theme: "green",
+    name: "FAFO ERP",
+    shortName: "FAFO ERP",
+    group: "Operations & finance",
+    flow: ["Job costs", "Earnings"],
+    category: "Job costs & commissions",
+    status: "Custom ERP preview",
+    icon: "fafo",
+    eyebrow: "Contractor commission management",
+    headline: "Trace each commission back to the job.",
+    summary:
+      "Review direct job costs, check how the team splits the commission and prepare approved earnings for payroll. Each entry links back to the invoice.",
+    detail:
+      "A late material bill can change what a job earned. FAFO ERP ties direct costs and commission splits to the sales invoice. If a cost changes after approval, finance has to review it again before payroll.",
+    proof:
+      "From a payroll entry, finance can trace the earning back to the invoice. Before a transfer, an administrator can see who will receive an entry and which amounts are on hold.",
+    capabilities: [
+      "Direct cost review by invoice",
+      "Profit-based commission splits",
+      "Payroll transfer preview",
+      "Duplicate transfer checks",
+      "Sales visibility by reporting line",
+      "Expense and time-off approvals",
+    ],
+    workflow: [
+      "Bring sales invoices into ERPNext",
+      "Verify direct costs against the job",
+      "Review the profit and each recipient’s share",
+      "Approve the costs and check the payroll preview for holds",
+      "Confirm one-time earnings in Frappe HR linked to the invoice",
+    ],
+    integrations: ["ERPNext", "Frappe HR", "FileMaker invoice import"],
+    safeguards: [
+      "Missing costs or approval block the payroll transfer",
+      "Changing direct cost clears the previous approval",
+      "An authorized administrator reviews and confirms the transfer",
+    ],
+    seoTitle: "FAFO ERP | Contractor Job Costs & Sales Commissions",
+    seoDescription:
+      "Explore a custom ERPNext workflow for contractors. Verify job costs, review commission splits and prepare invoice-linked earnings for Frappe HR payroll.",
+  },
 ] as const;
+
+// Discovery includes the game. The contractor console and product comparisons
+// use only the operational tools above.
+export const portfolio = [...solutions, ridgeToRiches];
+
+// Only the fields needed to address the site-wide email links travel to the client.
+export const inquiryProjects = portfolio.map(({ href, name, slug }) => ({
+  href, name, slug,
+  intent: slug === ridgeToRiches.slug ? "preview" as const : "demo" as const,
+  cta: slug === ridgeToRiches.slug ? ridgeToRiches.cta : undefined,
+}));
 
 export const solutionBySlug = new Map(
   solutions.map((solution) => [solution.slug, solution]),
@@ -212,6 +323,6 @@ export function getSolution(slug: string) {
 
 // Keep every retired HTML / Markdown route pointed at the same public URL.
 export const solutionRedirects: Record<string, string> = Object.fromEntries([
-  ...solutions.map((solution) => [`/solutions/${solution.slug}`, solution.href]),
+  ...portfolio.map((project) => [`/solutions/${project.slug}`, project.href]),
   ["/solutions/bolt-agent", "/boltagent"],
 ]);

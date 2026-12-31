@@ -10,7 +10,6 @@ import {
 import { JsonLd } from "@/components/json-ld";
 import { SolutionIcon } from "@/components/solution-icon";
 import {
-  CountUp,
   HoloCard,
   Lift,
   ScrambleText,
@@ -18,7 +17,9 @@ import {
 } from "@/components/hud/motion-primitives";
 import { SurveyConstellation } from "@/components/hud/survey-constellation";
 import { SystemConsole } from "@/components/hud/system-console";
-import { solutions } from "@/lib/solutions";
+import { portfolio, solutions } from "@/lib/solutions";
+import { productDetails } from "@/lib/product-details";
+import { ridgeToRiches as game } from "@/lib/ridge-to-riches";
 import { demoMailto, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -39,10 +40,12 @@ export const metadata: Metadata = {
 const telemetry = [
   { label: "Plan intake", value: "PDF / SHEET SET" },
   { label: "Scale check", value: "VERIFIED FIRST" },
+  { label: "Revisions", value: "PITCH / SCOPE" },
   { label: "Supplier files", value: "NORMALIZED" },
   { label: "Job system", value: "ECi BOLT" },
   { label: "Ledger", value: "QUICKBOOKS" },
   { label: "Receivables", value: "BILLTRUST" },
+  { label: "Commissions", value: "COST REVIEW" },
   { label: "Approval", value: "HUMAN GATED" },
   { label: "Export", value: "CSV / JSON" },
 ] as const;
@@ -50,8 +53,8 @@ const telemetry = [
 const friction = [
   {
     index: "01",
-    title: "Plans become a measuring queue.",
-    copy: "Every estimate waits for someone to find the scale, read the roof, count the parts, and re-key the result into a spreadsheet.",
+    title: "One revision can reopen a bid.",
+    copy: "A builder changes the roof pitch. The estimator has to find every affected section, check the labor and update the material list.",
     status: "Queued",
   },
   {
@@ -68,8 +71,8 @@ const friction = [
   },
   {
     index: "04",
-    title: "Billing context spans three systems.",
-    copy: "Invoice status, vendor bills, payments, and aging demand a scavenger hunt before a decision can happen.",
+    title: "The last bill changes the split.",
+    copy: "A late vendor invoice changes job profit. Finance needs to check costs and commissions again before payroll.",
     status: "Fragmented",
   },
 ] as const;
@@ -79,15 +82,18 @@ const pipeline = [
   { key: "QTY", label: "Quantities", copy: "Measured and confidence-scored" },
   { key: "PRC", label: "Pricing", copy: "Normalized supplier cost" },
   { key: "JOB", label: "Jobs", copy: "Crews, stages, schedule" },
-  { key: "BIL", label: "Billing", copy: "Invoices and closeout" },
+  { key: "BIL", label: "Billing", copy: "Invoices and commissions" },
 ] as const;
 
-const metrics = [
-  { value: 4, suffix: "", label: "Production systems", decimals: 0 },
-  { value: 100, suffix: "%", label: "Consequential actions gated", decimals: 0 },
-  { value: 0, suffix: "", label: "Measurements trusted before scale check", decimals: 0 },
-  { value: 12, suffix: "+", label: "Systems connected at the handoff", decimals: 0 },
-] as const;
+// Send the interactive selector only its preview fields.
+const channels = solutions.map(({
+  slug, href, theme, name, shortName, group, flow, category, status, icon, eyebrow, headline, summary, capabilities,
+}) => ({
+  slug, href, theme, name, shortName, group, flow, category, status, icon, eyebrow, headline, summary,
+  capabilities: capabilities.slice(0, 4),
+}));
+
+const examples = solutions.filter(({ slug }) => productDetails[slug].example);
 
 const buildProcess = [
   {
@@ -116,6 +122,8 @@ const integrations = [
   "Blueprint PDF",
   "Supplier CSV",
   "ECi Bolt",
+  "ERPNext",
+  "Frappe HR",
   "QuickBooks",
   "Billtrust",
   "NetSuite",
@@ -129,8 +137,8 @@ export default function Home() {
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Construction to Digital solutions",
-    itemListElement: solutions.map((solution, index) => ({
+    name: "Construction to Digital portfolio",
+    itemListElement: portfolio.map((solution, index) => ({
       "@type": "ListItem",
       position: index + 1,
       url: `${siteConfig.url}${solution.href}`,
@@ -150,7 +158,7 @@ export default function Home() {
         <div className="hud-shell hud-hero-grid">
           <div className="hud-hero-copy">
             <Lift y={18}>
-              <p className="hud-eyebrow">AI systems for construction operations</p>
+              <p className="hud-eyebrow">Construction software &amp; AI agents</p>
             </Lift>
 
             <Lift delay={0.08} y={22}>
@@ -162,9 +170,9 @@ export default function Home() {
 
             <Lift delay={0.16} y={18}>
               <p className="hud-lede">
-                Query billing and work orders in plain language, normalize supplier
-                pricing into one schema, and move plan sets toward review-ready
-                takeoffs — with a human approval gate wherever the consequence is real.
+                Turn residential blueprints into priced roofing bids. Compare plan
+                revisions, check crew schedules and follow each job through billing
+                and commission review.
               </p>
             </Lift>
 
@@ -221,9 +229,9 @@ export default function Home() {
             </Lift>
             <Lift delay={0.1}>
               <p className="hud-copy">
-                Construction teams do not need another general-purpose dashboard.
-                They need focused systems that read the artifact, find the live
-                record, and prepare the next decision — then stop and ask.
+                A new plan, a price change or a late bill can send a team back
+                through hours of work. Give the person making the next decision
+                the drawing, price or job record behind it.
               </p>
             </Lift>
           </div>
@@ -309,11 +317,9 @@ export default function Home() {
                   Your blueprints. Measured by autonomous AI.
                 </h2>
                 <p className="hud-copy">
-                  Give your AI estimating agent the residential blueprints. It
-                  extracts roofing and gutter measurements, counts components, and
-                  builds the takeoff. Pair it with Material Tracker to turn those
-                  quantities into a priced bid. We handle setup; your team runs the
-                  workflow and reviews the result.
+                  The Drafting Table measures roofing and gutters from residential
+                  blueprints. Pair it with Material Tracker to price those quantities
+                  with your supplier data. We handle setup. Your team reviews the bid.
                 </p>
 
                 <ul className="hud-checks">
@@ -344,67 +350,50 @@ export default function Home() {
       {/* ==================================================================
           SYSTEM CONSOLE
           ================================================================== */}
-      <section className="hud-section" id="systems">
-        <span id="solutions" aria-hidden="true" />
-        <div className="hud-shell">
+      <section className="hud-section hud-tools">
+        <div className="hud-shell" id="systems">
+          <span id="solutions" aria-hidden="true" />
           <Lift>
             <div className="hud-index-rail">
               <span>Section 03</span>
               <i />
-              <span>Four focused systems</span>
+              <span>{solutions.length} contractor tools</span>
             </div>
           </Lift>
 
           <div className="hud-head">
             <Lift>
               <h2 className="hud-h2">
-                One operating layer for the work that keeps moving.
+                From takeoff to payroll.
               </h2>
             </Lift>
             <Lift delay={0.1}>
               <p className="hud-copy">
-                Each system owns a defined job. Together they connect the path from
-                plan intake and material cost through field execution to financial
-                closeout. Select a channel to inspect it.
+                Select a tool to preview the work. Use its arrow to open the full page.
               </p>
             </Lift>
           </div>
 
           <Lift delay={0.08}>
-            <SystemConsole />
-          </Lift>
-        </div>
-      </section>
-
-      {/* ==================================================================
-          SOLUTION CARDS — holographic tilt grid
-          ================================================================== */}
-      <section className="hud-section">
-        <div className="hud-shell">
-          <Lift>
-            <div className="hud-index-rail">
-              <span>Section 04</span>
-              <i />
-              <span>The portfolio</span>
-            </div>
+            <SystemConsole solutions={channels} />
           </Lift>
 
-          <div className="hud-holo-grid">
-            {solutions.map((solution, index) => (
-              <Lift key={solution.slug} delay={index * 0.06}>
+          <div className="hud-holo-grid" role="group" aria-label="Interactive examples">
+            {examples.map((product, index) => (
+              <Lift key={product.slug} delay={index * 0.06}>
                 <HoloCard className="hud-holo">
-                  <div className="hud-holo-top">
-                    <span className="hud-holo-num">0{index + 1}</span>
-                    <span className="hud-holo-icon">
-                      <SolutionIcon name={solution.icon} size={20} />
-                    </span>
-                  </div>
-                  <p className="hud-holo-cat">{solution.category}</p>
-                  <h3 className="hud-holo-name">{solution.shortName}</h3>
-                  <p className="hud-holo-sum">{solution.summary}</p>
-                  <Link href={solution.href} className="hud-holo-foot">
-                    {solution.status}
-                    <ArrowUpRightIcon size={14} weight="bold" aria-hidden="true" />
+                  <Link
+                    href={`${product.href}#example`}
+                    data-analytics-event="select_content"
+                    data-analytics-product={product.slug}
+                    data-analytics-location="workflow_example"
+                  >
+                    <SolutionIcon name={product.icon} size={34} />
+                    <div>
+                      <p className="hud-mono">{product.shortName} / Try an example</p>
+                      <h3 className="hud-h3">{productDetails[product.slug].outcome}</h3>
+                    </div>
+                    <ArrowUpRightIcon size={20} aria-hidden="true" />
                   </Link>
                 </HoloCard>
               </Lift>
@@ -413,26 +402,35 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ==================================================================
-          METRICS
-          ================================================================== */}
-      <section className="hud-section">
-        <div className="hud-shell">
+      <section className="hud-section hud-game" aria-labelledby="showcase-title">
+        <div className="hud-shell" id="showcase">
+          <div className="hud-index-rail">
+            <span>Section 04</span>
+            <i />
+            <span>Game showcase</span>
+          </div>
           <Lift>
-            <div className="hud-stats">
-              {metrics.map((metric) => (
-                <div key={metric.label} className="hud-stat">
-                  <div className="hud-stat-value">
-                    <CountUp
-                      to={metric.value}
-                      suffix={metric.suffix}
-                      decimals={metric.decimals}
-                    />
-                  </div>
-                  <p className="hud-stat-label">{metric.label}</p>
-                </div>
-              ))}
-            </div>
+            <Link
+              href={game.href}
+              className="hud-split hud-showcase"
+              data-analytics-event="select_content"
+              data-analytics-product={game.slug}
+              data-analytics-location="game_showcase"
+            >
+              <Image
+                src={game.image} alt={game.imageAlt} width={game.width} height={game.height}
+                sizes="(max-width: 1000px) 92vw, 50vw"
+              />
+              <div>
+                <p className="hud-eyebrow">{game.category} / {game.status}</p>
+                <h2 className="hud-h2" id="showcase-title">{game.name}</h2>
+                <p className="hud-copy">{game.summary}</p>
+                <span className="hud-link">
+                  Explore the game
+                  <ArrowRightIcon size={15} weight="bold" aria-hidden="true" />
+                </span>
+              </div>
+            </Link>
           </Lift>
         </div>
       </section>

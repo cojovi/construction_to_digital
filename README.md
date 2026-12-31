@@ -31,7 +31,7 @@
 <a name="overview"></a>
 ## `> meet_c2d`
 
-**Construction to Digital is the public-facing website, not the product runtimes it describes.** It presents The Drafting Table, Material Intelligence, Project Agent, and Billing Agent through a shared solution catalog, individual landing pages, and an animated construction-themed interface.
+**Construction to Digital presents six contractor tools and a roofing game.** The Drafting Table and Material Tracker lead the site with a workflow for turning blueprint measurements into priced bids. Visitors can compare tools, try a plan revision or a commission review using sample data, and request a private preview of Ridge to Riches.
 
 The application uses **Next.js 16.3.4, React 19.2.8, TypeScript, Tailwind CSS 4, and Motion**. The package identifier remains `construction-to-digital`; the repository name is `construction_to_digital`.
 
@@ -40,7 +40,7 @@ The application uses **Next.js 16.3.4, React 19.2.8, TypeScript, Tailwind CSS 4,
 | Introduce construction workflows, product scope, and safeguards. | Switch between solution summaries and open dedicated landing pages. | Serve public information as HTML, Markdown, and an `llms.txt` index. |
 
 > [!IMPORTANT]
-> **Demo requests are email handoffs.** Buttons use a `mailto:` link; visitors review and send their own message. This repository does not implement a lead-submission API, blueprint upload service, customer dashboard, billing integration, or MCP server. Product statuses and integration names are marketing content, not proof of capabilities running inside this website.
+> **Requests open an email draft.** Each project's links fill in the subject for a software demo or a game preview. Visitors review and send their own messages. The site runs the two illustrative examples in the browser. The underlying applications, client records and game builds stay separate.
 
 ## The engineering story
 
@@ -129,6 +129,8 @@ These are public browser/metadata identifiers, **not secret API keys**. Do not p
 | :--- | :--- |
 | Brand, canonical URL, public contact, demo email template | [Site settings](src/lib/site.ts) |
 | Product copy, published status, workflow, safeguards | [Solution catalog](src/lib/solutions.ts) |
+| Game description, trailer artwork reference and availability | [Ridge to Riches](src/lib/ridge-to-riches.ts) |
+| Positioning, visitor needs and design conventions | [Portfolio guide](docs/product-pages.md) |
 | About, contact, privacy, agent guidance | [Information content](src/lib/information-pages.ts) |
 | Security headers and image rules | [Next configuration](next.config.ts) |
 | Legacy redirects and document negotiation | [Proxy](src/proxy.ts) |
@@ -139,11 +141,14 @@ These are public browser/metadata identifiers, **not secret API keys**. Do not p
 
 ### Public routes
 
-- `/` — homepage, solution overview, and demo email links.
+- `/` — homepage with contractor tools at `/#systems` and a separate game feature at `/#showcase`.
 - `/draftingtable` — autonomous AI blueprint measurement and roofing takeoffs.
+- `/aresestimator` — private beta for plan revisions and labor by pitch. Try the roof example at `/aresestimator#example`.
 - `/materialtracker` — supplier pricing and connected estimating.
 - `/boltagent` — contractor operations and ECi Bolt workflows.
 - `/billingagent` — construction billing and finance workflows.
+- `/fafoerp` — custom ERPNext job costs and commission approvals. Try a late bill at `/fafoerp#example`.
+- `/ridgetoriches` — roofing business game and private preview requests.
 - `/about`, `/contact`, `/privacy`, `/agents` — company and website information.
 - `/llms.txt`, `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` — discovery and platform metadata.
 
@@ -173,7 +178,9 @@ npm run check
 
 `C2D_TEST_URL` switches that suite to an existing deployment. Leave it unset for local validation; only target a remote environment you are authorized to check.
 
-If the current Turbopack Google Fonts loader reports a resolver error, `npm run build -- --webpack` provides the supported alternate build path.
+If Turbopack fails to resolve Google Fonts or cannot bind its internal port in a restricted environment, use `npm run build -- --webpack` followed by `npm run test:http`.
+
+Use HTTPS for local WebKit previews. The site's `upgrade-insecure-requests` policy can cause WebKit to fetch styles and scripts over HTTPS even when the local server only serves HTTP.
 
 - [ ] Review changed solution copy in HTML and Markdown.
 - [ ] Exercise keyboard navigation, mobile layout, and reduced-motion behavior.
@@ -191,6 +198,8 @@ If the current Turbopack Google Fonts loader reports a resolver error, `npm run 
 | [Application layout](src/app/layout.tsx) | Fonts, global UI, metadata, structured data. |
 | [Product renderer](src/components/product-page.tsx) | Dedicated product pages and metadata from catalog entries. |
 | [Product detail](src/lib/product-details.ts) | Product benefits, workflows, and FAQs. |
+| [Interactive examples](src/components/review-example.tsx) | Local sample calculations for Ares and FAFO. |
+| [Game preview](src/app/ridgetoriches/page.tsx) | Trailer artwork, gameplay overview and preview contact. |
 | [Product themes](src/app/products.css) | Shared page styles and scoped selector colors. |
 | [Legacy solution route](src/app/solutions/%5Bslug%5D/page.tsx) | Redirects previous product URLs. |
 | [Information route](src/app/%5Binformation%5D/page.tsx) | Shared information-page renderer. |

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { solutions } from "@/lib/solutions";
+import { portfolio } from "@/lib/solutions";
 import { siteConfig } from "@/lib/site";
 import { informationPages } from "@/lib/information-pages";
 
@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         `${siteConfig.url}/images/material-intelligence.jpg`,
       ],
     },
-    ...solutions.map((solution) => ({
+    ...portfolio.map((solution) => ({
       url: `${siteConfig.url}${solution.href}`,
       changeFrequency: "monthly" as const,
       priority: 0.8,

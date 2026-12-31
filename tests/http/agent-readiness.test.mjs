@@ -7,7 +7,8 @@ import { setTimeout as delay } from "node:timers/promises";
 let baseUrl = process.env.C2D_TEST_URL;
 let server;
 let serverLog = "";
-const pages = ["/", "/draftingtable", "/materialtracker", "/boltagent", "/billingagent", "/about", "/contact", "/privacy", "/agents"];
+const tools = ["/draftingtable", "/aresestimator", "/materialtracker", "/boltagent", "/billingagent", "/fafoerp"];
+const pages = ["/", ...tools, "/ridgetoriches", "/about", "/contact", "/privacy", "/agents"];
 const mdPath = (path) => path === "/" ? "/index.md" : `${path}.md`;
 const request = (path, accept = "text/html", options = {}) => fetch(new URL(path, baseUrl), {
   ...options, headers: { Accept: accept, ...options.headers }, signal: AbortSignal.timeout(15_000),
@@ -118,6 +119,9 @@ test("legacy product links preserve campaign parameters and Markdown destination
     "/solutions/project-agent": "/boltagent",
     "/solutions/bolt-agent": "/boltagent",
     "/solutions/billing-agent": "/billingagent",
+    "/solutions/ares-estimator": "/aresestimator",
+    "/solutions/fafo-erp": "/fafoerp",
+    "/solutions/ridge-to-riches": "/ridgetoriches",
   };
   for (const [from, to] of Object.entries(redirects)) {
     for (const extension of ["", ".md"]) {
@@ -132,7 +136,7 @@ test("legacy product links preserve campaign parameters and Markdown destination
 });
 
 test("dedicated product pages expose canonical content and demo paths", async () => {
-  for (const path of ["/draftingtable", "/materialtracker", "/boltagent", "/billingagent"]) {
+  for (const path of tools) {
     const html = await (await request(path)).text();
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
     assert.equal(new URL(canonical).pathname, path);
@@ -144,8 +148,54 @@ test("dedicated product pages expose canonical content and demo paths", async ()
   const home = await (await request("/")).text();
   assert.match(home, /Measured by autonomous AI/);
   assert.match(home, /href="#systems"/);
-  for (const path of ["/draftingtable", "/materialtracker", "/boltagent", "/billingagent"]) {
+  for (const path of tools) {
     assert.ok(home.includes(`href="${path}"`), path);
+  }
+});
+
+test("contractor tools, interactive examples and game preview have distinct entry points", async () => {
+  const home = await (await request("/")).text();
+  const selector = home.match(/<div class="hud-channels"[\s\S]*?<div class="hud-console-screen"/)?.[0] ?? "";
+  assert.equal((selector.match(/role="tab"/g) ?? []).length, tools.length);
+  for (const path of tools) assert.ok(selector.includes(`href="${path}"`), path);
+  assert.doesNotMatch(selector, /ridgetoriches/);
+  assert.match(home, /href="\/aresestimator#example"/);
+  assert.match(home, /href="\/fafoerp#example"/);
+  assert.match(home, /id="showcase"[\s\S]*?href="\/ridgetoriches"/);
+  assert.doesNotMatch(home, /Four focused systems|Production systems/);
+
+  const index = await (await request("/llms.txt", "*/*")).text();
+  const projects = [
+    ["/aresestimator", "Ares Estimator", "Private beta", "Service", "demo"],
+    ["/fafoerp", "FAFO ERP", "Custom ERP preview", "Service", "demo"],
+    ["/ridgetoriches", "Ridge to Riches", "Private preview", "VideoGame", "preview"],
+  ];
+  for (const [path, name, status, schemaType, intent] of projects) {
+    const html = await (await request(path)).text();
+    const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? "";
+    const markdown = await (await request(mdPath(path))).text();
+    assert.equal(new URL(html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]).pathname, path);
+    assert.equal((main.match(/<h1(?:\s|>)/g) ?? []).length, 1);
+    assert.ok(main.includes(status) && markdown.includes(status), path);
+    assert.ok(main.includes(`"@type":"${schemaType}"`), path);
+    assert.ok(index.includes(`https://constructiontodigital.com${path}.md`), path);
+    assert.doesNotMatch(main + markdown, /github\.com|localhost|127\.0\.0\.1/i);
+    if (intent === "demo") {
+      assert.match(main, /id="example"/);
+      assert.match(main, /Sample data/);
+    } else {
+      assert.doesNotMatch(main, /"@type":"Service"|href="[^"]*\.(zip|exe)"/);
+      assert.match(html, /property="og:image" content="https:\/\/constructiontodigital.com\/images\/ridge-to-riches.jpg"/);
+    }
+    const emails = [...html.matchAll(/href="(mailto:[^"]+)"/g)];
+    // The persistent header and footer must target the same project as the page.
+    assert.equal(emails.length, 4, path);
+    for (const [, href] of emails) {
+      const email = new URL(href.replaceAll("&amp;", "&"));
+      assert.equal(email.pathname, "jarvisstone@agentmail.to");
+      assert.equal(email.searchParams.get("subject"), `${name} ${intent} request`);
+      assert.match(email.searchParams.get("body"), /Best way to reach me/);
+    }
   }
 });
 
@@ -212,7 +262,7 @@ test("llms.txt has the published structure and all document links resolve", asyn
     for (const entry of entries) assert.match(entry, /^- \[.+\]\(https:\/\/.+\): .+/);
   }
   const links = [...index.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => new URL(match[1]).pathname);
-  assert.ok(links.includes("/agents.md"));
+  for (const path of pages) assert.ok(links.includes(mdPath(path)), path);
   for (const path of links) {
     const response = await request(path, "*/*");
     assert.equal(response.status, 200, path);
@@ -251,6 +301,9 @@ test("homepage navigation anchors, trust links, and static assets remain usable"
   for (const anchor of ["top", "solutions", "systems", "approach", "process"]) assert.ok(html.includes(`id="${anchor}"`), anchor);
   const assets = new Set([...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"?]+)"/g)].map((match) => match[1]));
   assets.add("/brand/construction-to-digital-mark.png");
+  assets.add("/brand/ares-warcrest.svg");
+  assets.add("/brand/fafo-erp.png");
+  assets.add("/images/ridge-to-riches.jpg");
   for (const path of ["/apple-icon.png", "/icon.png", "/opengraph-image.jpg", "/twitter-image.jpg"]) assets.add(path);
   assert.ok(assets.size > 2);
   for (const path of assets) {

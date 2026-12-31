@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   BlueprintIcon,
   CalendarCheckIcon,
@@ -21,6 +22,19 @@ export function SolutionIcon({ name, size = 24, className }: Props) {
   };
 
   switch (name) {
+    case "ares":
+    case "fafo":
+      return (
+        <Image
+          src={name === "ares" ? "/brand/ares-warcrest.svg" : "/brand/fafo-erp.png"}
+          alt=""
+          width={size}
+          height={size}
+          className={className}
+          loading="eager"
+          unoptimized
+        />
+      );
     case "blueprint":
       return <BlueprintIcon {...iconProps} />;
     case "materials":

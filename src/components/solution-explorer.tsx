@@ -1,32 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowRightIcon,
-  BlueprintIcon,
-  CalendarCheckIcon,
-  CubeFocusIcon,
-  ReceiptIcon,
-} from "@phosphor-icons/react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import { SolutionIcon } from "@/components/solution-icon";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { solutions, type SolutionIcon as SolutionIconName } from "@/lib/solutions";
+import { solutions } from "@/lib/solutions";
 import { useHydratedReducedMotion } from "@/components/hud/use-hydrated-reduced-motion";
-
-function ExplorerIcon({ name }: { name: SolutionIconName }) {
-  const props = { size: 23, weight: "light" as const, "aria-hidden": true };
-
-  switch (name) {
-    case "blueprint":
-      return <BlueprintIcon {...props} />;
-    case "materials":
-      return <CubeFocusIcon {...props} />;
-    case "operations":
-      return <CalendarCheckIcon {...props} />;
-    case "billing":
-      return <ReceiptIcon {...props} />;
-  }
-}
 
 export function SolutionExplorer() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -76,7 +56,7 @@ export function SolutionExplorer() {
           >
             <span className="solution-tab-index">0{index + 1}</span>
             <span className="solution-tab-icon">
-              <ExplorerIcon name={solution.icon} />
+              <SolutionIcon name={solution.icon} size={23} />
             </span>
             <span className="solution-tab-copy">
               <strong>{solution.shortName}</strong>
@@ -112,7 +92,7 @@ export function SolutionExplorer() {
               <div className="diagram-grid" />
               <div className="diagram-node node-input">INPUT</div>
               <div className="diagram-core">
-                <ExplorerIcon name={active.icon} />
+                <SolutionIcon name={active.icon} size={23} />
                 <span>{active.shortName}</span>
               </div>
               <div className="diagram-node node-review">REVIEW</div>

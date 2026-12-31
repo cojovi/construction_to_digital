@@ -10,7 +10,7 @@ export const siteConfig = {
     addressCountry: "US",
   },
   description:
-    "Construction workflow software and custom AI agents for blueprint takeoffs, supplier pricing, contractor operations, and billing.",
+    "Construction software and AI agents for roofing takeoffs, plan revisions, supplier pricing, crew scheduling, billing and job commissions.",
   tagline: "Physical work. Digital leverage.",
   primaryCta: "Request a demo",
   secondaryCta: "Explore solutions",
@@ -23,8 +23,12 @@ export const navigation = [
   { label: "About", href: "/about" },
 ] as const;
 
-export const demoMailto = `mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent(
-  "Construction to Digital demo request",
-)}&body=${encodeURIComponent(
-  "Company:\n\nCurrent tools:\n\nWorkflow I want to improve:\n\nBest way to reach me:\n",
-)}`;
+export function inquiryMailto(name: string, intent: "demo" | "preview" = "demo") {
+  const subject = `${name} ${intent} request`;
+  const body = intent === "preview"
+    ? `I’m interested in a private preview of ${name}.\n\nPreferred platform:\n\nBest way to reach me:\n`
+    : "Company:\n\nCurrent tools:\n\nWorkflow I want to improve:\n\nBest way to reach me:\n";
+  return `mailto:${siteConfig.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export const demoMailto = inquiryMailto(siteConfig.name);

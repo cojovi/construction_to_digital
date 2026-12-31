@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
-import { solutions } from "@/lib/solutions";
-import { demoMailto, navigation, siteConfig } from "@/lib/site";
+import { InquiryLink } from "./inquiry-link";
+import { inquiryProjects, solutions } from "@/lib/solutions";
+import { ridgeToRiches as game } from "@/lib/ridge-to-riches";
+import { navigation, siteConfig } from "@/lib/site";
 
 export function HudFooter() {
   return (
@@ -22,24 +23,15 @@ export function HudFooter() {
             Built by someone who knows the workflow.
           </h2>
           <p className="hud-copy" style={{ marginBottom: 30 }}>
-            Construction to Digital builds practical AI systems around the handoffs
-            that cost contractors time: plans, materials, jobs, and billing. Every
-            product ships with the review gate already in it.
+            We build tools for the people who measure plans, price materials,
+            schedule crews and check the numbers before payroll.
           </p>
-          <a
-            className="hud-link"
-            href={demoMailto}
-            data-analytics-event="generate_lead"
-            data-analytics-location="footer"
-          >
-            {siteConfig.primaryCta}
-            <ArrowUpRightIcon size={16} weight="bold" aria-hidden="true" />
-          </a>
+          <InquiryLink projects={inquiryProjects} location="footer" />
         </div>
 
         <div className="hud-footer-cols">
           <div>
-            <p>Systems</p>
+            <p>Contractor tools</p>
             {solutions.map((solution) => (
               <Link key={solution.slug} href={solution.href}>
                 {solution.shortName}
@@ -54,6 +46,7 @@ export function HudFooter() {
               </Link>
             ))}
             <Link href="/contact">Contact</Link>
+            <Link href={game.href}>{game.name} game</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/agents">For agents</Link>
           </div>
